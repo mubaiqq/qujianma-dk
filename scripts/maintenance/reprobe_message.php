@@ -1,0 +1,3 @@
+<?php
+require '/home/ubuntu/express-pickup/includes/ai_recognition.php';
+$uid=1;$id=4;$p=active_ai_provider($uid);$s=db()->prepare('SELECT raw_message,received_at FROM incoming_messages WHERE id=? AND user_id=?');$s->execute([$id,$uid]);$m=$s->fetch();$r=recognize_pickup_with_ai($p['base_url'],$p['api_key'],$p['model_name'],$m['raw_message'],$m['received_at'],recent_user_stations($uid));echo json_encode($r,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);

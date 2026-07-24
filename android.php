@@ -1,0 +1,4 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/includes/version.php';
+?><!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f2f5f9"><title>安卓 App · 取件助手</title><link rel="stylesheet" href="/assets/vendor/fontawesome/css/all.min.css?v=6.7.2"><link rel="stylesheet" href="/assets/css/app.css?v=<?=APP_ASSET_VERSION?>"></head><body class="android-page-body"><main class="android-page"><div class="android-mark"><i class="fa-brands fa-android"></i></div><span class="android-kicker">取件助手</span><h1>安卓 App 正在准备</h1><p>安卓版本尚未开放下载。当前可以继续使用网页版，未来 APK 上线后会在这里提供正式下载。</p><div class="android-status"><i class="fa-solid fa-code"></i><span><b>开发中</b><small>不会提供空文件或无效安装包</small></span></div><a href="/" class="android-back"><i class="fa-solid fa-arrow-left"></i>继续使用网页版</a></main></body></html>

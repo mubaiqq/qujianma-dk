@@ -1,0 +1,15 @@
+.git
+.gitignore
+backups
+dist
+composer.phar
+data/*
+!data/.gitkeep
+!data/.htaccess
+includes/config.php
+.initial_credentials
+*.log
+*.lock
+.env
+.env.*
+!.env.example

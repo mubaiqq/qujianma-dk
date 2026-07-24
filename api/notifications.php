@@ -1,0 +1,15 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/../includes/app.php';
+require_once __DIR__.'/../includes/auth.php';
+require_once __DIR__.'/../includes/push.php';
+require_login(true);
+$uid=current_user_id();
+if(($_SERVER['REQUEST_METHOD']??'')==='GET'){$pref=notification_preferences($uid);$s=db()->prepare('SELECT endpoint_hash,last_success_at,created_at FROM push_subscriptions WHERE user_id=? ORDER BY id DESC');$s->execute([$uid]);json_response(['code'=>0,'data'=>['vapid_public_key'=>VAPID_PUBLIC_KEY,'preferences'=>$pref,'device_count'=>$s->rowCount(),'devices'=>$s->fetchAll()]]);}
+if(($_SERVER['REQUEST_METHOD']??'')!=='POST')json_response(['code'=>1,'message'=>'仅支持GET或POST'],405);
+require_csrf();$data=request_json();$action=(string)($data['action']??'');
+if($action==='subscribe'){$sub=$data['subscription']??[];$endpoint=trim((string)($sub['endpoint']??''));$p256dh=trim((string)($sub['keys']['p256dh']??''));$auth=trim((string)($sub['keys']['auth']??''));if(!str_starts_with($endpoint,'https://')||$p256dh===''||$auth==='')json_response(['code'=>1,'message'=>'设备订阅信息无效'],422);$hash=hash('sha256',$endpoint);db()->prepare("INSERT INTO push_subscriptions(user_id,endpoint,endpoint_hash,p256dh,auth,content_encoding,user_agent) VALUES(?,?,?,?,?,'aes128gcm',?) ON DUPLICATE KEY UPDATE user_id=VALUES(user_id),endpoint=VALUES(endpoint),p256dh=VALUES(p256dh),auth=VALUES(auth),user_agent=VALUES(user_agent),last_error='' ")->execute([$uid,$endpoint,$hash,$p256dh,$auth,mb_substr((string)($_SERVER['HTTP_USER_AGENT']??''),0,500)]);notification_preferences($uid);json_response(['code'=>0,'message'=>'本设备已开启通知']);}
+if($action==='unsubscribe'){$endpoint=trim((string)($data['endpoint']??''));if($endpoint!=='')db()->prepare('DELETE FROM push_subscriptions WHERE user_id=? AND endpoint_hash=?')->execute([$uid,hash('sha256',$endpoint)]);json_response(['code'=>0,'message'=>'本设备已关闭通知']);}
+if($action==='test_push'){$result=send_push_to_user($uid,['title'=>'取件助手服务器测试','body'=>'服务器后台推送已送达，划掉App后仍可接收提醒。','tag'=>'server-test-'.time(),'url'=>'/','icon'=>'/assets/icons/favicon-512.png','badge'=>'/assets/icons/apple-touch-icon-v2.png']);if(($result['sent']??0)<1)json_response(['code'=>1,'message'=>($result['failed']??0)>0?'服务器发送失败，请重新订阅':'本设备尚未登记Push订阅','data'=>$result],503);json_response(['code'=>0,'message'=>'服务器测试通知已发送','data'=>$result]);}
+if($action==='save_preferences'){$new=!empty($data['new_pending_enabled'])?1:0;$daily=!empty($data['daily_enabled'])?1:0;$time=(string)($data['daily_time']??'20:00');if(!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$time))json_response(['code'=>1,'message'=>'提醒时间格式错误'],422);db()->prepare("INSERT INTO notification_preferences(user_id,new_pending_enabled,daily_enabled,daily_time,timezone) VALUES(?,?,?,?, 'Asia/Shanghai') ON DUPLICATE KEY UPDATE new_pending_enabled=VALUES(new_pending_enabled),daily_enabled=VALUES(daily_enabled),daily_time=VALUES(daily_time),timezone='Asia/Shanghai'")->execute([$uid,$new,$daily,$time.':00']);json_response(['code'=>0,'message'=>'订阅设置已保存','data'=>notification_preferences($uid)]);}
+json_response(['code'=>1,'message'=>'未知操作'],400);

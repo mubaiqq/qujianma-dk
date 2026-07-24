@@ -1,0 +1,27 @@
+# 生产环境与本地配置
+/includes/config.php
+/.initial_credentials
+/.env
+/.env.*
+!/.env.example
+
+# 运行数据与日志
+/data/*
+!/data/.gitkeep
+!/data/.htaccess
+*.log
+*.lock
+!/composer.lock
+
+# 本地备份、构建产物和临时文件
+/backups/
+/dist/
+/composer.phar
+*.bak
+*.bak.*
+*.tmp
+.DS_Store
+
+# 编辑器配置
+.idea/
+.vscode/

@@ -1,0 +1,3 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/../includes/app.php';require_once __DIR__.'/../includes/auth.php';require_login(true);$uid=current_user_id();$s=db()->prepare("SELECT SUM(ai_status='pending') pending_count,SUM(ai_status='failed') failed_count,SUM(ai_status='no_config') no_config_count FROM incoming_messages WHERE user_id=? AND received_at>=DATE_SUB(NOW(),INTERVAL 7 DAY)");$s->execute([$uid]);$counts=$s->fetch();$p=db()->prepare('SELECT display_name,model_name FROM ai_providers WHERE user_id=? AND is_active=1 LIMIT 1');$p->execute([$uid]);json_response(['code'=>0,'data'=>['counts'=>$counts,'provider'=>$p->fetch()?:null]]);

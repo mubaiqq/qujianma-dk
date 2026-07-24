@@ -1,0 +1,29 @@
+services:
+  qujianma:
+    build:
+      context: .
+    image: qujianma-dk:latest
+    container_name: qujianma
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8077}:80"
+    environment:
+      TZ: "${TZ:-Asia/Shanghai}"
+      DB_MODE: "${DB_MODE:-embedded}"
+      DB_HOST: "${DB_HOST:-127.0.0.1}"
+      DB_PORT: "${DB_PORT:-3306}"
+      DB_NAME: "${DB_NAME:-qujianma}"
+      DB_USER: "${DB_USER:-qujianma}"
+      DB_PASSWORD: "${DB_PASSWORD:-}"
+      DB_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:-}"
+      APP_BASE_URL: "${APP_BASE_URL:-http://localhost:8077}"
+      APP_KEY_HEX: "${APP_KEY_HEX:-}"
+      VAPID_PUBLIC_KEY: "${VAPID_PUBLIC_KEY:-}"
+      VAPID_PRIVATE_KEY: "${VAPID_PRIVATE_KEY:-}"
+    volumes:
+      - qujianma_data:/var/lib/mysql
+      - qujianma_app:/var/lib/qujianma
+
+volumes:
+  qujianma_data:
+  qujianma_app:

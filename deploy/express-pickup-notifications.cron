@@ -1,0 +1,1 @@
+* * * * * ubuntu flock -n /home/ubuntu/express-pickup/data/express-pickup-daily-push.lock /usr/bin/php /home/ubuntu/express-pickup/bin/send_daily_notifications.php >> /var/log/express-pickup-daily-push.log 2>&1
